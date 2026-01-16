@@ -1,0 +1,122 @@
+:root {
+    --color-group-1: #28a745;
+    --color-group-2: #ffc107;
+    --color-group-3: #fd7e14;
+    --color-group-4: #dc3545;
+    --color-group-5: #8b0000;
+    --color-group-s: #007bff;
+    --color-group-0: #808080;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1rem 0;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.header h1 {
+    font-size: 1.8rem;
+    margin-bottom: 0.2rem;
+}
+
+.subtitle {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.main-container {
+    padding: 0 15px;
+}
+
+.sidebar {
+    background: white;
+    padding-right: 15px;
+}
+
+.map-container {
+    height: calc(100vh - 200px);
+}
+
+#map {
+    height: 500px;
+    width: 100%;
+    border-radius: 4px;
+}
+
+/* Стили для маркеров */
+.marker-group-1 { background-color: var(--color-group-1); }
+.marker-group-2 { background-color: var(--color-group-2); color: #000; }
+.marker-group-3 { background-color: var(--color-group-3); }
+.marker-group-4 { background-color: var(--color-group-4); }
+.marker-group-5 { background-color: var(--color-group-5); }
+.marker-group-s { background-color: var(--color-group-s); }
+.marker-group-0 { background-color: var(--color-group-0); }
+
+.marker {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    border: 2px solid white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+
+/* Легенда */
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.legend-color {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    margin-right: 10px;
+    border: 2px solid white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .sidebar {
+        padding-right: 0;
+        margin-bottom: 15px;
+    }
+    
+    #map {
+        height: 400px;
+    }
+}
+
+/* Кастомные цвета кнопок */
+.btn-outline-orange {
+    color: #fd7e14;
+    border-color: #fd7e14;
+}
+
+.btn-outline-orange:hover {
+    background-color: #fd7e14;
+    color: white;
+}
+
+.btn-outline-dark-red {
+    color: #8b0000;
+    border-color: #8b0000;
+}
+
+.btn-outline-dark-red:hover {
+    background-color: #8b0000;
+    color: white;
+}

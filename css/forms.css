@@ -1,0 +1,89 @@
+/* Стили для форм и заявок */
+.request-item {
+    border-left: 4px solid;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    background: #f8f9fa;
+}
+
+.request-item.pending {
+    border-left-color: #ffc107;
+    background: #fff3cd;
+}
+
+.request-item.approved {
+    border-left-color: #28a745;
+    background: #d4edda;
+}
+
+.request-item.rejected {
+    border-left-color: #dc3545;
+    background: #f8d7da;
+}
+
+.capacity-badge {
+    font-size: 0.8em;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-left: 5px;
+}
+
+.route-preview {
+    border: 2px dashed #007bff;
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+    background: #e7f1ff;
+}
+
+.vehicle-option {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+.vehicle-option:hover {
+    background: #f8f9fa;
+}
+
+.vehicle-name {
+    font-weight: bold;
+}
+
+.vehicle-capacity {
+    color: #666;
+    font-size: 0.9em;
+}
+
+/* Анимация добавления заявки */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.new-request {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Стили для предпросмотра маршрута на карте */
+.route-line {
+    stroke: #007bff;
+    stroke-width: 4;
+    stroke-dasharray: 10, 10;
+    opacity: 0.7;
+}
+
+.route-marker-start {
+    background-color: #28a745 !important;
+}
+
+.route-marker-end {
+    background-color: #dc3545 !important;
+}
+
+.route-marker-intermediate {
+    background-color: #ffc107 !important;
+    color: #000 !important;
+}
