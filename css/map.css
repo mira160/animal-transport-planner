@@ -1,0 +1,152 @@
+/* map.css - Основные стили для карты */
+
+#map {
+    height: 100%;
+    width: 100%;
+}
+
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255,255,255,0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    border-radius: 8px;
+}
+
+.subdivision-controls {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 1000;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+    width: 250px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.map-status-legend {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    max-width: 200px;
+}
+
+.map-legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 0.85em;
+}
+
+.map-legend-color {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(0,0,0,0.3);
+}
+
+.waypoint-list {
+    max-height: 150px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+.route-info {
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    margin-top: 10px;
+}
+
+.farm-table {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.hide-legend-btn {
+    background: none;
+    border: none;
+    color: #6c757d;
+    cursor: pointer;
+}
+
+.subdivision-legend-list {
+    max-height: 150px;
+    overflow-y: auto;
+    margin-top: 10px;
+}
+
+.subdivision-legend-item {
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    border-radius: 4px;
+    margin-bottom: 5px;
+    cursor: pointer;
+}
+
+.subdivision-legend-item:hover {
+    background-color: #f8f9fa;
+}
+
+.subdivision-legend-color {
+    width: 15px;
+    height: 15px;
+    margin-right: 10px;
+    border-radius: 3px;
+    border: 1px solid rgba(0,0,0,0.2);
+}
+
+.btn-outline-orange {
+    color: #fd7e14;
+    border-color: #fd7e14;
+}
+
+.btn-outline-orange:hover {
+    background-color: #fd7e14;
+    color: white;
+}
+
+.btn-outline-dark-red {
+    color: #8b0000;
+    border-color: #8b0000;
+}
+
+.btn-outline-dark-red:hover {
+    background-color: #8b0000;
+    color: white;
+}
+
+/* Стили для маркеров карты */
+.custom-marker {
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+}
+
+.marker-circle {
+    border-radius: 50% !important;
+}
+
+.static-marker {
+    background-color: #007bff !important;
+    color: white !important;
+    font-weight: bold;
+    border: 2px solid white !important;
+}

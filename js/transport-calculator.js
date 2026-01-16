@@ -1,24 +1,91 @@
-// Модуль расчета вместимости ТС
+// Модуль расчета транспорта на основе веса животных
 class TransportCalculator {
     constructor() {
-        this.vehicles = [];
-        this.techGroups = [];
-        this.loadData();
+        this.vehicles = []; // Массив ТС загрузится из JSON
+        this.loadVehiclesData();
     }
 
-    // Загрузка данных
-    async loadData() {
+    // Загрузка данных о транспорте из JSON
+    loadVehiclesData() {
+        // В реальном приложении это будет fetch запрос к data/transport.json
+        // Для примера используем встроенные данные
         try {
-            // В реальном приложении будет fetch
-            this.vehicles = window.transportData?.vehicles || [];
-            this.techGroups = window.techGroupsData?.techGroups || [];
+            // Данные из data/transport.json
+            const transportData = {
+                "vehicles": [
+                    {
+                        "id": "15t",
+                        "name": "Контейнер",
+                        "shortName": "15т",
+                        "tonnage": 14000,
+                        "type": "container",
+                        "capacityMatrix": {
+                            "до 150": 50,
+                            "150-200": 44,
+                            // ... все категории как в вашем JSON
+                        }
+                    },
+                    // ... все остальные транспортные средства
+                ]
+            };
+            
+            this.vehicles = transportData.vehicles;
+            console.log(`Загружено ${this.vehicles.length} типов ТС`);
+            
         } catch (error) {
-            console.error('Ошибка загрузки данных:', error);
+            console.error('Ошибка загрузки данных ТС:', error);
+            this.vehicles = [];
         }
     }
 
+    // Получение вместимости для конкретного ТС и весовой категории
+    getVehicleCapacity(vehicleId, weightCategory) {
+        const vehicle = this.vehicles.find(v => v.id === vehicleId);
+        if (!vehicle || !vehicle.capacityMatrix) {
+            return 0;
+        }
+        
+        return vehicle.capacityMatrix[weightCategory] || 0;
+    }
+
+    // Подбор подходящего транспорта по весу животных и количеству
+    findSuitableVehicles(animalWeight, animalCount) {
+        // Определяем весовую категорию
+        const weightCategory = this.getWeightCategory(animalWeight);
+        const suitableVehicles = [];
+
+        // Проверяем каждое ТС
+        for (const vehicle of this.vehicles) {
+            const capacity = this.getVehicleCapacity(vehicle.id, weightCategory);
+            
+            if (capacity > 0) {
+                // Рассчитываем количество рейсов
+                const tripsNeeded = Math.ceil(animalCount / capacity);
+                const utilization = (animalCount / (capacity * tripsNeeded)) * 100;
+                
+                suitableVehicles.push({
+                    vehicle: vehicle,
+                    capacity: capacity,
+                    tripsNeeded: tripsNeeded,
+                    utilization: Math.round(utilization),
+                    totalAnimals: capacity * tripsNeeded
+                });
+            }
+        }
+
+        // Сортируем по оптимальности (минимум рейсов, максимальная загрузка)
+        return suitableVehicles.sort((a, b) => {
+            // Сначала по количеству рейсов
+            if (a.tripsNeeded !== b.tripsNeeded) {
+                return a.tripsNeeded - b.tripsNeeded;
+            }
+            // Затем по загрузке (в обратном порядке - выше загрузка лучше)
+            return b.utilization - a.utilization;
+        });
+    }
+
     // Определение весовой категории
-    getWeightCategory(weight) {
+    getWeightCategory(animalWeight) {
         const categories = [
             { max: 150, name: "до 150" },
             { max: 200, name: "150-200" },
@@ -41,132 +108,86 @@ class TransportCalculator {
         ];
 
         for (const category of categories) {
-            if (weight <= category.max) {
+            if (animalWeight <= category.max) {
                 return category.name;
             }
         }
-        return "950-1000";
-    }
-
-    // Расчет вместимости для конкретного ТС
-    calculateVehicleCapacity(vehicleId, avgWeight) {
-        const vehicle = this.vehicles.find(v => v.id === vehicleId);
-        if (!vehicle) return 0;
-
-        const weightCategory = this.getWeightCategory(avgWeight);
-        return vehicle.capacityMatrix[weightCategory] || 0;
-    }
-
-    // Подбор оптимального ТС
-    findOptimalVehicle(animalCount, avgWeight, availableVehicles = []) {
-        const suitableVehicles = [];
         
-        // Если не указаны доступные ТС, используем все
-        const vehiclesToCheck = availableVehicles.length > 0 
-            ? this.vehicles.filter(v => availableVehicles.includes(v.id))
-            : this.vehicles;
-
-        // Ищем ТС, которые могут перевезти нужное количество
-        vehiclesToCheck.forEach(vehicle => {
-            const capacity = this.calculateVehicleCapacity(vehicle.id, avgWeight);
-            
-            if (capacity >= animalCount) {
-                const efficiency = (animalCount / capacity) * 100;
-                const totalWeight = animalCount * avgWeight;
-                const loadPercentage = (totalWeight / vehicle.tonnage) * 100;
-                
-                suitableVehicles.push({
-                    vehicle,
-                    capacity,
-                    efficiency,
-                    loadPercentage,
-                    tripsNeeded: 1,
-                    utilization: Math.min(efficiency, loadPercentage)
-                });
-            } else {
-                // Если вместимости недостаточно, считаем сколько рейсов нужно
-                const tripsNeeded = Math.ceil(animalCount / capacity);
-                const efficiency = (animalCount / (capacity * tripsNeeded)) * 100;
-                const totalWeight = animalCount * avgWeight;
-                const loadPercentage = (totalWeight / (vehicle.tonnage * tripsNeeded)) * 100;
-                
-                suitableVehicles.push({
-                    vehicle,
-                    capacity,
-                    efficiency,
-                    loadPercentage,
-                    tripsNeeded,
-                    utilization: Math.min(efficiency, loadPercentage)
-                });
-            }
-        });
-
-        // Сортируем по эффективности использования
-        suitableVehicles.sort((a, b) => {
-            // Сначала по количеству рейсов
-            if (a.tripsNeeded !== b.tripsNeeded) {
-                return a.tripsNeeded - b.tripsNeeded;
-            }
-            // Затем по эффективности использования
-            return b.utilization - a.utilization;
-        });
-
-        return suitableVehicles;
+        return "950-1000"; // По умолчанию, если вес больше 1000 кг
     }
 
-    // Расчет общего тоннажа
-    calculateTotalWeight(animalCount, avgWeight) {
-        return animalCount * avgWeight;
+    // Расчет общего тоннажа для партии животных
+    calculateTotalWeight(animalWeight, animalCount) {
+        return animalWeight * animalCount;
     }
 
-    // Проверка ограничений по весу
-    checkWeightLimits(vehicleId, animalCount, avgWeight) {
+    // Проверка, не превышает ли вес грузоподъемность ТС
+    validateWeightLimit(vehicleId, totalWeight) {
         const vehicle = this.vehicles.find(v => v.id === vehicleId);
-        if (!vehicle) return { valid: false, reason: "ТС не найден" };
-
-        const totalWeight = this.calculateTotalWeight(animalCount, avgWeight);
-        const maxWeight = vehicle.tonnage;
+        if (!vehicle) return false;
         
-        if (totalWeight > maxWeight) {
+        return totalWeight <= vehicle.tonnage;
+    }
+
+    // Получение рекомендуемого транспорта для заявки
+    getRecommendedTransport(request) {
+        const { animalWeight, animalCount } = request;
+        
+        if (!animalWeight || !animalCount) {
             return {
-                valid: false,
-                reason: `Превышен лимит веса: ${totalWeight}кг > ${maxWeight}кг`,
-                totalWeight,
-                maxWeight
+                error: "Не указан вес или количество животных"
             };
         }
 
-        const loadPercentage = (totalWeight / maxWeight) * 100;
+        const suitableVehicles = this.findSuitableVehicles(animalWeight, animalCount);
         
+        if (suitableVehicles.length === 0) {
+            return {
+                error: "Не найдено подходящего транспорта"
+            };
+        }
+
+        const bestOption = suitableVehicles[0];
+        const totalWeight = this.calculateTotalWeight(animalWeight, animalCount);
+        const weightValid = this.validateWeightLimit(bestOption.vehicle.id, totalWeight);
+
         return {
-            valid: true,
-            totalWeight,
-            maxWeight,
-            loadPercentage,
-            warning: loadPercentage > 90 ? "Высокая загрузка" : null
+            recommended: bestOption,
+            alternatives: suitableVehicles.slice(1, 3), // Следующие 2 варианта
+            totalWeight: totalWeight,
+            weightValid: weightValid,
+            details: {
+                weightCategory: this.getWeightCategory(animalWeight),
+                animalsPerTrip: bestOption.capacity,
+                totalTrips: bestOption.tripsNeeded
+            }
         };
     }
 
-    // Получение информации о ТС для отображения
-    getVehicleInfo(vehicleId) {
-        const vehicle = this.vehicles.find(v => v.id === vehicleId);
-        if (!vehicle) return null;
-
-        return {
-            name: vehicle.name,
-            shortName: vehicle.shortName,
-            tonnage: vehicle.tonnage,
-            type: vehicle.type,
-            capacities: Object.entries(vehicle.capacityMatrix)
-                .map(([category, capacity]) => `${category}кг: ${capacity} голов`)
-                .join(', ')
-        };
+    // Получение списка всех ТС
+    getAllVehicles() {
+        return this.vehicles.map(v => ({
+            id: v.id,
+            name: v.name,
+            shortName: v.shortName,
+            tonnage: v.tonnage,
+            type: v.type
+        }));
     }
 }
 
-// Экспортируем класс
+// Экспорт модуля
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = TransportCalculator;
 } else {
+    // Для использования в браузере
     window.TransportCalculator = TransportCalculator;
+    
+    // Автоматическая инициализация при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!window.transportCalculator) {
+            window.transportCalculator = new TransportCalculator();
+            console.log('Калькулятор транспорта инициализирован');
+        }
+    });
 }

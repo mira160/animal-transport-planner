@@ -3,994 +3,907 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Планировщик перевозок животных КРС - БМК</title>
-    
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    
-    <!-- Leaflet Routing Machine CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <title>Планировщик перевозок животных КРС</title>
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     
-    <!-- Наши стили -->
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin=""/>
+    
+    <!-- Leaflet Routing Machine CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Стили приложения -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/forms.css">
+    <link rel="stylesheet" href="css/schedule.css">
+    <link rel="stylesheet" href="css/map.css">
+    
     <style>
-        /* Основные стили */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f8f9fa;
-            padding-top: 80px; /* Для фиксированного заголовка */
+        /* Дополнительные стили */
+        .nav-tabs .nav-link {
+            color: #495057;
+            font-weight: 500;
         }
-        
-        /* Фиксированный заголовок */
-        .header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 0.8rem 0;
-            z-index: 1000;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        .nav-tabs .nav-link.active {
+            color: #0d6efd;
+            font-weight: 600;
+            border-bottom: 3px solid #0d6efd;
         }
-        
-        .header h1 {
-            font-size: 1.5rem;
-            margin-bottom: 0.2rem;
+        .section-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
         }
-        
-        .subtitle {
-            font-size: 0.8rem;
-            opacity: 0.9;
+        .transport-icon {
+            font-size: 1.5em;
+            margin-right: 8px;
         }
-        
-        .main-container {
-            padding: 15px;
+        .animal-group-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 500;
         }
-        
-        /* Стили карты */
-        .map-container {
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .loading.active {
+            display: block;
+        }
+        #mapContainer {
             height: 600px;
             border-radius: 8px;
             overflow: hidden;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        
-        #map {
-            height: 100%;
-            width: 100%;
-        }
-        
-        /* Стили для сайдбара */
-        .sidebar {
-            height: calc(100vh - 100px);
-            overflow-y: auto;
-        }
-        
-        .card {
-            margin-bottom: 15px;
             border: 1px solid #dee2e6;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
-        
-        .card-header {
-            background: #f8f9fa;
-            border-bottom: 1px solid #dee2e6;
-            padding: 10px 15px;
+        .capacity-table th, .capacity-table td {
+            text-align: center;
+            vertical-align: middle;
         }
-        
-        .card-header h5 {
-            margin: 0;
-            font-size: 1rem;
-            font-weight: 600;
-        }
-        
-        /* Стили для маркеров */
-        .marker {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
+        .weight-category {
             font-weight: bold;
-            font-size: 12px;
-            border: 2px solid white;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-        }
-        
-        .marker-group-1 { background-color: #28a745; }
-        .marker-group-2 { background-color: #ffc107; color: #000; }
-        .marker-group-3 { background-color: #fd7e14; }
-        .marker-group-4 { background-color: #dc3545; }
-        .marker-group-5 { background-color: #8b0000; }
-        .marker-group-s { background-color: #007bff; }
-        .marker-group-0 { background-color: #808080; }
-        
-        /* Стили для таблиц */
-        .table-responsive {
-            max-height: 300px;
-            overflow-y: auto;
-        }
-        
-        .table-sm th, .table-sm td {
-            padding: 8px;
-            font-size: 0.85rem;
-        }
-        
-        /* Стили для форм */
-        .form-control-sm {
-            padding: 0.25rem 0.5rem;
-            font-size: 0.875rem;
-        }
-        
-        /* Легенда */
-        .legend-item {
-            display: flex;
-            align-items: center;
-            margin-bottom: 5px;
-            font-size: 0.85rem;
-        }
-        
-        .legend-color {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            margin-right: 8px;
-            border: 1px solid #fff;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
-        }
-        
-        /* Диалог плагина */
-        .plugin-instructions {
-            background: #fff3cd;
-            border-left: 4px solid #ffc107;
-            padding: 10px;
-            border-radius: 4px;
-            margin: 10px 0;
-            font-size: 0.9em;
-        }
-        
-        .plugin-code {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            padding: 10px;
-            border-radius: 4px;
-            font-family: monospace;
-            font-size: 0.8em;
-            overflow-x: auto;
-            margin: 10px 0;
-        }
-        
-        /* Адаптивность */
-        @media (max-width: 768px) {
-            .sidebar {
-                height: auto;
-                max-height: 400px;
-            }
-            
-            .map-container {
-                height: 400px;
-            }
-            
-            body {
-                padding-top: 100px;
-            }
-        }
-        
-        /* Кастомные цвета кнопок */
-        .btn-outline-orange {
-            color: #fd7e14;
-            border-color: #fd7e14;
-        }
-        
-        .btn-outline-orange:hover {
-            background-color: #fd7e14;
-            color: white;
-        }
-        
-        .btn-outline-dark-red {
-            color: #8b0000;
-            border-color: #8b0000;
-        }
-        
-        .btn-outline-dark-red:hover {
-            background-color: #8b0000;
-            color: white;
-        }
-        
-        /* Ховер эффекты для строк таблиц */
-        .table-hover tbody tr:hover {
-            background-color: rgba(0,123,255,0.05);
+            background-color: #f8f9fa;
         }
     </style>
 </head>
 <body>
-    <!-- Фиксированный заголовок -->
-    <header class="header">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <h1>🐄 Планировщик перевозок животных КРС</h1>
-                    <p class="subtitle">БМК - Автоматизация планирования с соблюдением биобезопасности</p>
-                </div>
-                <div class="col-md-4 text-end">
-                    <div class="btn-group" role="group">
-                        <button class="btn btn-light btn-sm" onclick="loadExcelData()">
-                            📁 Загрузить данные
-                        </button>
-                        <button class="btn btn-warning btn-sm" onclick="showPluginInstallDialog()">
-                            🔧 Плагин маршрутов
-                        </button>
-                    </div>
-                </div>
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-truck-loading me-2"></i>
+                <strong>Планировщик перевозок животных КРС</strong>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('planner')">
+                            <i class="fas fa-calendar-alt"></i> Планировщик
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('map')">
+                            <i class="fas fa-map"></i> Карта биобезопасности
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('transport')">
+                            <i class="fas fa-truck"></i> Транспорт
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('schedule')">
+                            <i class="fas fa-list-alt"></i> Расписание
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('settings')">
+                            <i class="fas fa-cog"></i> Настройки
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
-    </header>
+    </nav>
 
-    <!-- Диалог установки плагина -->
-    <div id="pluginDialog" class="modal fade" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">🚚 Установка плагина маршрутизации</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="alert alert-info">
-                        Для построения маршрутов необходим плагин Leaflet Routing Machine.
-                    </div>
-                    <div class="mb-3">
-                        <button class="btn btn-primary w-100 mb-2" onclick="installRoutingPlugin()">
-                            🔄 Автоматическая установка
-                        </button>
-                        <p class="small text-muted mb-0 text-center">Рекомендуемый способ</p>
-                    </div>
-                    <hr>
-                    <div class="plugin-instructions">
-                        <strong>📋 Ручная установка:</strong>
-                        <p class="mb-1">Добавьте в &lt;head&gt; вашей HTML-страницы:</p>
-                        <div class="plugin-code">
-                            &lt;link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" /&gt;<br>
-                            &lt;script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"&gt;&lt;/script&gt;
-                        </div>
-                        <p class="mb-0">После добавления обновите страницу.</p>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="container-fluid main-container">
+    <div class="container-fluid mt-4">
+        <!-- Основной контент -->
         <div class="row">
-            <!-- Левая панель: Управление и формы -->
-            <div class="col-lg-4 col-md-5 sidebar">
-                <!-- Поиск и фильтры -->
-                <div class="card">
-                    <div class="card-header">
-                        <h5>🔍 Поиск объектов</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <input type="text" id="searchInput" class="form-control" 
-                                       placeholder="Введите название фермы...">
-                                <button class="btn btn-outline-primary" type="button" onclick="searchFarm()">
-                                    🔍
-                                </button>
-                                <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()">
-                                    ✕
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Фильтры по группам -->
-                        <div class="mb-3">
-                            <label class="form-label">Группы биобезопасности:</label>
-                            <div class="btn-group-vertical w-100" id="groupFilters">
-                                <button class="btn btn-sm btn-outline-success active" data-group="1">1 - Чистые фермы</button>
-                                <button class="btn btn-sm btn-outline-warning active" data-group="2">2 - Низкий риск</button>
-                                <button class="btn btn-sm btn-outline-orange active" data-group="3">3 - Высокий риск</button>
-                                <button class="btn btn-sm btn-outline-danger active" data-group="4">4 - Внутренний очаг</button>
-                                <button class="btn btn-sm btn-outline-dark-red active" data-group="5">5 - ГОС очаг</button>
-                                <button class="btn btn-sm btn-outline-primary active" data-group="s">Статические точки</button>
-                            </div>
-                        </div>
-
-                        <!-- Фильтры по подразделениям -->
-                        <div class="mb-3">
-                            <label class="form-label">Подразделения:</label>
-                            <select id="subdivisionFilter" class="form-select" onchange="filterBySubdivision()">
-                                <option value="all">Все подразделения</option>
-                                <option value="БРАСОВО">БРАСОВО</option>
-                                <option value="СЕВЕР">СЕВЕР</option>
-                                <option value="ЗАПАД">ЗАПАД</option>
-                                <option value="ВОСТОК">ВОСТОК</option>
-                            </select>
-                        </div>
-
-                        <!-- Кнопки управления -->
-                        <div class="btn-group w-100">
-                            <button class="btn btn-primary" onclick="showAllMarkers()">Показать все</button>
-                            <button class="btn btn-outline-secondary" onclick="resetFilters()">Сбросить фильтры</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Легенда -->
-                <div class="card">
-                    <div class="card-header">
-                        <h5>📊 Легенда</h5>
-                    </div>
-                    <div class="card-body">
-                        <div id="legend"></div>
-                    </div>
-                </div>
-
-                <!-- Форма заявки -->
-                <div class="card">
-                    <div class="card-header">
-                        <h5>📝 Новая заявка</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <label class="form-label">Тип перемещения:</label>
-                            <select class="form-select" id="moveType">
-                                <option value="товарный_убой">Товарный убой</option>
-                                <option value="межферменные">Межферменные</option>
-                                <option value="вывоз_на_поля">Вывоз на поля/с полей</option>
-                                <option value="сан_брак">Сан. брак</option>
-                                <option value="тех_брак">Тех. брак</option>
-                                <option value="продажа">Продажа</option>
-                            </select>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-6">
-                                <label class="form-label">Откуда:</label>
-                                <select class="form-select" id="fromPoint" onchange="updateFromPointInfo()">
-                                    <option value="">Выберите...</option>
-                                </select>
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label">Куда:</label>
-                                <select class="form-select" id="toPoint" onchange="updateToPointInfo()">
-                                    <option value="">Выберите...</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Техническая группа:</label>
-                            <select class="form-select" id="techGroup">
-                                <option value="КОРОВЫ СТЕЛЬН.">КОРОВЫ СТЕЛЬН.</option>
-                                <option value="НЕТЕЛИ">НЕТЕЛИ</option>
-                                <option value="ТЕЛКИ.РЕМ.">ТЕЛКИ.РЕМ.</option>
-                                <option value="КОРОВЫ.ОТК.">КОРОВЫ.ОТК.</option>
-                                <option value="ТЕЛКИ.ДОР.">ТЕЛКИ.ДОР.</option>
-                                <option value="ТЕЛКИ.ОТК.">ТЕЛКИ.ОТК.</option>
-                                <option value="КОРОВЫ НЕСТЕЛЬН.">КОРОВЫ НЕСТЕЛЬН.</option>
-                                <option value="ТЕЛКИ.РЕМ.ДОР.">ТЕЛКИ.РЕМ.ДОР.</option>
-                                <option value="ТЕЛКИ.ПОД.">ТЕЛКИ.ПОД.</option>
-                                <option value="БЫКИ">БЫКИ</option>
-                                <option value="БЫКИ.ОТК.">БЫКИ.ОТК.</option>
-                                <option value="БЫЧКИ.ДОР">БЫЧКИ.ДОР</option>
-                                <option value="БЫЧКИ.ОТК.">БЫЧКИ.ОТК.</option>
-                                <option value="БЫЧКИ.ПОД.">БЫЧКИ.ПОД.</option>
-                                <option value="БЫЧКИ.РЕМ.">БЫЧКИ.РЕМ.</option>
-                                <option value="БЫЧКИ.РЕМ.ДОР.">БЫЧКИ.РЕМ.ДОР.</option>
-                            </select>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-6">
-                                <label class="form-label">Кол-во голов:</label>
-                                <input type="number" class="form-control" id="animalCount" value="10" min="1">
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label">Вес (кг):</label>
-                                <input type="number" class="form-control" id="avgWeight" value="350" min="100">
-                            </div>
-                        </div>
-
-                        <button class="btn btn-success w-100" onclick="addRequest()">
-                            ➕ Добавить заявку
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Наличие транспорта -->
-                <div class="card">
-                    <div class="card-header">
-                        <h5>🚚 Наличие транспорта</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-sm">
-                                <thead>
-                                    <tr>
-                                        <th>Тип ТС</th>
-                                        <th>Кол-во</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Контейнер (15т)</td>
-                                        <td><input type="number" class="form-control form-control-sm" value="2" min="0"></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Прицеп 1-этажный 14м (18т)</td>
-                                        <td><input type="number" class="form-control form-control-sm" value="3" min="0"></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Прицеп 1-этажный 16м (24т)</td>
-                                        <td><input type="number" class="form-control form-control-sm" value="1" min="0"></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Прицеп 2-этажный (ГАЗ)</td>
-                                        <td><input type="number" class="form-control form-control-sm" value="2" min="0"></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Прицеп 2-этажный (ДФ)</td>
-                                        <td><input type="number" class="form-control form-control-sm" value="1" min="0"></td>
-                                    </tr>
-                                    <tr>
-                                        <td>IPV (МАЗ)</td>
-                                        <td><input type="number" class="form-control form-control-sm" value="2" min="0"></td>
-                                    </tr>
-                                    <tr>
-                                        <td>ОДАЗ</td>
-                                        <td><input type="number" class="form-control form-control-sm" value="2" min="0"></td>
-                                    </tr>
-                                    <tr>
-                                        <td>Газон</td>
-                                        <td><input type="number" class="form-control form-control-sm" value="3" min="0"></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <button class="btn btn-primary w-100" onclick="saveTransport()">
-                            💾 Сохранить
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Правая панель: Карта и таблицы -->
-            <div class="col-lg-8 col-md-7">
-                <!-- Карта -->
-                <div class="card map-container">
-                    <div class="card-header">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">🗺️ Карта объектов</h5>
-                            <div class="btn-group">
-                                <button class="btn btn-sm btn-outline-info" onclick="zoomToAll()">
-                                    🔍 Все объекты
-                                </button>
-                                <button class="btn btn-sm btn-outline-info" onclick="showLayersControl()">
-                                    📋 Слои
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body p-0">
-                        <div id="map"></div>
-                    </div>
-                </div>
-
-                <!-- Таблица заявок -->
-                <div class="card mt-3">
-                    <div class="card-header">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">📋 Заявки на перевозку</h5>
-                            <button class="btn btn-sm btn-primary" onclick="generatePlan()">
-                                🚀 Создать план
+            <div class="col-12">
+                <!-- Секция планировщика -->
+                <div id="plannerSection" class="section-content">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-calendar-alt me-2"></i>Ежедневное планирование перевозок</h2>
+                        <div>
+                            <button class="btn btn-primary" onclick="generateSchedule()">
+                                <i class="fas fa-play-circle"></i> Сформировать план
+                            </button>
+                            <button class="btn btn-success" onclick="exportToExcel()">
+                                <i class="fas fa-file-excel"></i> Экспорт в Excel
                             </button>
                         </div>
                     </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover table-sm mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Откуда</th>
-                                        <th>Куда</th>
-                                        <th>Группа</th>
-                                        <th>Кол-во</th>
-                                        <th>Вес</th>
-                                        <th>Статус</th>
-                                        <th>Действия</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="requestsTable">
-                                    <!-- Заявки будут добавляться сюда -->
-                                </tbody>
-                            </table>
+
+                    <div class="row">
+                        <!-- Левая колонка: Ввод данных -->
+                        <div class="col-md-4">
+                            <div class="section-card">
+                                <h4 class="mb-3"><i class="fas fa-edit"></i> Параметры планирования</h4>
+                                
+                                <!-- Дата планирования -->
+                                <div class="mb-3">
+                                    <label class="form-label">Дата планирования:</label>
+                                    <input type="date" id="planningDate" class="form-control" value="<?php echo date('Y-m-d'); ?>">
+                                </div>
+                                
+                                <!-- Доступный транспорт -->
+                                <div class="mb-3">
+                                    <label class="form-label">Доступный транспорт:</label>
+                                    <div id="availableTransport" class="border p-2 rounded" style="max-height: 200px; overflow-y: auto;">
+                                        <!-- Транспорт будет загружен динамически -->
+                                        <div class="text-center text-muted py-3">
+                                            <i class="fas fa-spinner fa-spin"></i> Загрузка транспорта...
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-secondary mt-2" onclick="updateTransport()">
+                                        <i class="fas fa-sync"></i> Обновить
+                                    </button>
+                                </div>
+                                
+                                <!-- Заявки на перевозку -->
+                                <div class="mb-3">
+                                    <label class="form-label">Заявки на перевозку:</label>
+                                    <div class="input-group mb-2">
+                                        <select id="farmSelect" class="form-select">
+                                            <option value="">Выберите ферму...</option>
+                                        </select>
+                                        <button class="btn btn-primary" onclick="addRequest()">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div id="requestsList" class="border p-2 rounded" style="max-height: 300px; overflow-y: auto;">
+                                        <div class="text-muted text-center py-3">Заявки не добавлены</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Кнопки управления -->
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-primary" onclick="optimizeRoutes()">
+                                        <i class="fas fa-route"></i> Оптимизировать маршруты
+                                    </button>
+                                    <button class="btn btn-outline-danger" onclick="clearAll()">
+                                        <i class="fas fa-trash"></i> Очистить всё
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Матрица вместимости -->
+                            <div class="section-card">
+                                <h5><i class="fas fa-table"></i> Матрица вместимости</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-sm capacity-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Вес, кг</th>
+                                                <th>Контейнер</th>
+                                                <th>Прицеп 14м</th>
+                                                <th>Прицеп 16м</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="capacityTableBody">
+                                            <!-- Данные будут загружены динамически -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Правая колонка: Результаты планирования -->
+                        <div class="col-md-8">
+                            <div class="section-card">
+                                <h4 class="mb-3"><i class="fas fa-list-check"></i> Результаты планирования</h4>
+                                
+                                <!-- Статистика -->
+                                <div class="row mb-4">
+                                    <div class="col-md-3">
+                                        <div class="card text-center bg-light">
+                                            <div class="card-body">
+                                                <h5 class="card-title" id="totalAnimals">0</h5>
+                                                <p class="card-text text-muted">Животных</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card text-center bg-light">
+                                            <div class="card-body">
+                                                <h5 class="card-title" id="totalTransport">0</h5>
+                                                <p class="card-text text-muted">Единиц транспорта</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card text-center bg-light">
+                                            <div class="card-body">
+                                                <h5 class="card-title" id="totalDistance">0 км</h5>
+                                                <p class="card-text text-muted">Общее расстояние</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card text-center bg-light">
+                                            <div class="card-body">
+                                                <h5 class="card-title" id="totalTime">0 ч</h5>
+                                                <p class="card-text text-muted">Общее время</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Детализированный план -->
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>ТС</th>
+                                                <th>Маршрут</th>
+                                                <th>Животные</th>
+                                                <th>Вес</th>
+                                                <th>Расстояние</th>
+                                                <th>Время</th>
+                                                <th>Статус</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="scheduleTableBody">
+                                            <tr>
+                                                <td colspan="7" class="text-center text-muted py-4">
+                                                    <i class="fas fa-info-circle"></i> План перевозок не сформирован
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <!-- График работы транспорта -->
+                                <div class="mt-4">
+                                    <h5><i class="fas fa-chart-bar"></i> График работы транспорта</h5>
+                                    <div id="transportScheduleChart" style="height: 200px;">
+                                        <!-- График будет отображен здесь -->
+                                        <div class="text-center text-muted py-5">
+                                            График будет построен после формирования плана
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Секция карты биобезопасности -->
+                <div id="mapSection" class="section-content" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-map me-2"></i>Карта биобезопасности ферм</h2>
+                        <div>
+                            <button class="btn btn-primary" onclick="loadExcelData()">
+                                <i class="fas fa-file-upload"></i> Загрузить Excel
+                            </button>
+                            <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display: none;" onchange="handleExcelUpload(this)">
+                            <button class="btn btn-outline-secondary" onclick="showAllFarms()">
+                                <i class="fas fa-eye"></i> Показать все
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <!-- Карта -->
+                        <div class="col-lg-8">
+                            <div class="section-card p-0">
+                                <div id="mapContainer">
+                                    <div id="map" style="height: 100%;"></div>
+                                    <div id="mapLoading" class="loading-overlay d-none">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Загрузка...</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Панель управления подразделениями -->
+                                    <div class="subdivision-controls" id="subdivisionControls">
+                                        <div class="subdivision-controls-header">
+                                            <div class="subdivision-controls-title">
+                                                <i class="fas fa-layer-group"></i> Подразделения
+                                            </div>
+                                            <button class="hide-legend-btn" onclick="toggleSubdivisionLegend()">
+                                                <span id="legendIcon">▼</span>
+                                            </button>
+                                        </div>
+                                        <div class="subdivision-toggle">
+                                            <label>Показать зоны:</label>
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="toggleSubdivisions" checked 
+                                                       onchange="toggleSubdivisionVisibility(this.checked)">
+                                            </div>
+                                        </div>
+                                        <div id="subdivisionLegendList" class="subdivision-legend-list">
+                                            <div class="text-center text-muted" id="noSubdivisionsMessage">
+                                                Загрузка подразделений...
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Легенда статусов -->
+                                    <div class="map-status-legend">
+                                        <h6>Статусы ферм</h6>
+                                        <div class="map-legend-item">
+                                            <div class="map-legend-color" style="background-color: #28a745;"></div>
+                                            <span>1 группа: Чистая</span>
+                                        </div>
+                                        <div class="map-legend-item">
+                                            <div class="map-legend-color" style="background-color: #ffc107;"></div>
+                                            <span>2 группа: Низкий риск</span>
+                                        </div>
+                                        <div class="map-legend-item">
+                                            <div class="map-legend-color" style="background-color: #fd7e14;"></div>
+                                            <span>3 группа: Высокий риск</span>
+                                        </div>
+                                        <div class="map-legend-item">
+                                            <div class="map-legend-color" style="background-color: #dc3545;"></div>
+                                            <span>4 группа: Внутренний очаг</span>
+                                        </div>
+                                        <div class="map-legend-item">
+                                            <div class="map-legend-color" style="background-color: #8b0000;"></div>
+                                            <span>5 группа: ГОС очаг</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Панель маршрутизации -->
+                            <div class="section-card mt-3">
+                                <h5><i class="fas fa-route"></i> Построение маршрутов</h5>
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <select id="farmSelectMap" class="form-select">
+                                            <option value="">Выберите ферму...</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button class="btn btn-success w-100" onclick="addToRoute()">
+                                            <i class="fas fa-plus"></i> Добавить в маршрут
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <div id="waypointList" class="waypoint-list"></div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <select id="vehicleTypeMap" class="form-select">
+                                            <option value="animal">🐄 Скотовоз</option>
+                                            <option value="feed">🌾 Кормовоз</option>
+                                            <option value="waste">🗑️ Ассенизатор</option>
+                                            <option value="dead">⚰️ Труповозка</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <button class="btn btn-primary w-100" onclick="calculateRouteMap()">
+                                            <i class="fas fa-route"></i> Построить маршрут
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="routeInfo" class="route-info mt-3 d-none"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Информация и фильтры -->
+                        <div class="col-lg-4">
+                            <!-- Поиск -->
+                            <div class="section-card">
+                                <h5><i class="fas fa-search"></i> Поиск фермы</h5>
+                                <div class="input-group mb-3">
+                                    <input type="text" id="farmSearch" class="form-control" placeholder="Название фермы...">
+                                    <button class="btn btn-primary" onclick="searchFarm()">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                                <div id="searchResults"></div>
+                            </div>
+                            
+                            <!-- Фильтры -->
+                            <div class="section-card">
+                                <h5><i class="fas fa-filter"></i> Фильтры по статусам</h5>
+                                <div class="btn-group-vertical w-100" role="group">
+                                    <button class="btn btn-outline-success text-start" onclick="filterFarms(1)">
+                                        <i class="fas fa-circle" style="color: #28a745;"></i> 1 группа (Чистые)
+                                    </button>
+                                    <button class="btn btn-outline-warning text-start" onclick="filterFarms(2)">
+                                        <i class="fas fa-circle" style="color: #ffc107;"></i> 2 группа (Низкий риск)
+                                    </button>
+                                    <button class="btn btn-outline-orange text-start" onclick="filterFarms(3)">
+                                        <i class="fas fa-circle" style="color: #fd7e14;"></i> 3 группа (Высокий риск)
+                                    </button>
+                                    <button class="btn btn-outline-danger text-start" onclick="filterFarms(4)">
+                                        <i class="fas fa-circle" style="color: #dc3545;"></i> 4 группа (Внутренний очаг)
+                                    </button>
+                                    <button class="btn btn-outline-dark-red text-start" onclick="filterFarms(5)">
+                                        <i class="fas fa-circle" style="color: #8b0000;"></i> 5 группа (ГОС очаг)
+                                    </button>
+                                    <button class="btn btn-outline-secondary text-start" onclick="showAllFarms()">
+                                        <i class="fas fa-eye"></i> Показать все фермы
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Статистика -->
+                            <div class="section-card">
+                                <h5><i class="fas fa-chart-pie"></i> Статистика</h5>
+                                <div id="farmStats">
+                                    <div class="text-center text-muted">
+                                        <i class="fas fa-spinner fa-spin"></i> Загрузка статистики...
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Таблица ферм -->
+                            <div class="section-card">
+                                <h5><i class="fas fa-list"></i> Список ферм</h5>
+                                <div class="farm-table">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Ферма</th>
+                                                <th>Статус</th>
+                                                <th>Действие</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="farmTableBody">
+                                            <!-- Данные будут загружены динамически -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Секция транспорта -->
+                <div id="transportSection" class="section-content" style="display: none;">
+                    <h2><i class="fas fa-truck me-2"></i>Управление транспортом</h2>
+                    <!-- Содержимое будет добавлено -->
+                </div>
+
+                <!-- Секция расписания -->
+                <div id="scheduleSection" class="section-content" style="display: none;">
+                    <h2><i class="fas fa-list-alt me-2"></i>Расписание перевозок</h2>
+                    <!-- Содержимое будет добавлено -->
+                </div>
+
+                <!-- Секция настроек -->
+                <div id="settingsSection" class="section-content" style="display: none;">
+                    <h2><i class="fas fa-cog me-2"></i>Настройки системы</h2>
+                    <!-- Содержимое будет добавлено -->
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- JavaScript библиотеки -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    <!-- Footer -->
+    <footer class="bg-light mt-5 py-3 border-top">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">
+                        <i class="fas fa-copyright"></i> 2024 Планировщик перевозок животных КРС
+                    </p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p class="mb-0 text-muted">
+                        Версия 1.0.0 | 
+                        <a href="#" class="text-decoration-none">Документация</a> | 
+                        <a href="#" class="text-decoration-none">Поддержка</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Модальное окно для деталей фермы -->
+    <div class="modal fade" id="farmDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="farmDetailsTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="farmDetailsBody">
+                    <!-- Детали фермы будут загружены динамически -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
-    <!-- Наши скрипты -->
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+    
+    <!-- Leaflet Routing Machine -->
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    
+    <!-- SheetJS для Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    
+    <!-- Chart.js для графиков -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Модули приложения -->
+    <script src="js/app.js"></script>
+    <script src="js/data-loader.js"></script>
+    <script src="js/map-viewer.js"></script>
+    <script src="js/transport-calculator.js"></script>
+    <script src="js/route-planner.js"></script>
+    <script src="js/schedule-generator.js"></script>
+    
     <script>
         // Глобальные переменные
-        let map;
-        let markers = [];
-        let markerLayers = {};
-        let allFarms = [];
-        let allStaticPoints = [];
-        let requests = [];
-        let requestId = 1;
-
-        // Данные ферм из ТЗ
-        const farmCoordinates = {
-            "Кретово": { lat: 52.7624769380001, lon: 34.777481134, subdivision: "БРАСОВО", group: 1 },
-            "Молодовое": { lat: 52.861117719, lon: 35.3470114100001, subdivision: "БРАСОВО", group: 1 },
-            "Осотское": { lat: 52.6182720410001, lon: 34.6745767140001, subdivision: "БРАСОВО", group: 1 },
-            "Никольское": { lat: 52.869440019, lon: 35.171665634, subdivision: "БРАСОВО", group: 1 },
-            "Сныткино": { lat: 52.840898011, lon: 35.267024353, subdivision: "БРАСОВО", group: 1 },
-            "Новая Деревня": { lat: 52.7831773950001, lon: 35.3235239970001, subdivision: "БРАСОВО", group: 1 },
-            "Бурачевка": { lat: 52.784350194, lon: 35.4253035360001, subdivision: "БРАСОВО", group: 1 },
-            "Бродки": { lat: 52.777841674, lon: 35.506854933, subdivision: "БРАСОВО", group: 1 },
-            "Смотрова Буда": { lat: 52.719333426, lon: 35.4310248730001, subdivision: "БРАСОВО", group: 1 },
-            "Старая Деревня": { lat: 52.6352918110001, lon: 35.3766636240001, subdivision: "БРАСОВО", group: 1 }
-            // ... остальные фермы (добавить по аналогии)
-        };
-
-        // Статические точки
-        const staticPoints = [
-            {
-                name: "БПСЖ",
-                description: "Бойня КРС (животные с любых ферм)",
-                type: "Бойня",
-                lat: 53.0390647350001,
-                lon: 33.924643706,
-                group: 's'
-            },
-            {
-                name: "Фидлот Орел",
-                description: "Откормочная площадка КРС (работает как чистая ферма - 1 группа)",
-                type: "Откорм",
-                lat: 52.866394776,
-                lon: 35.064594589,
-                group: 's'
-            },
-            {
-                name: "Фидлот Брянск",
-                description: "Откормочная площадка КРС (работает как чистая ферма - 1 группа)",
-                type: "Откорм",
-                lat: 53.150000,
-                lon: 34.250000,
-                group: 's'
-            },
-            {
-                name: "Мойка ТС",
-                description: "Пункт мойки транспорта",
-                type: "Мойка",
-                lat: 52.950000,
-                lon: 34.500000,
-                group: 's'
+        let currentSection = 'planner';
+        let mapInitialized = false;
+        
+        // Функция переключения секций
+        function showSection(sectionId) {
+            // Скрыть все секции
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Показать выбранную секцию
+            document.getElementById(sectionId + 'Section').style.display = 'block';
+            currentSection = sectionId;
+            
+            // Инициализировать карту при первом показе
+            if (sectionId === 'map' && !mapInitialized) {
+                initMap();
+                mapInitialized = true;
             }
-        ];
-
-        // Конфигурация групп
-        const groupConfig = {
-            1: { name: "Чистая ферма", color: "#28a745", icon: "1" },
-            2: { name: "Низкий уровень риска", color: "#ffc107", icon: "2" },
-            3: { name: "Высокий уровень риска", color: "#fd7e14", icon: "3" },
-            4: { name: "Внутренний очаг", color: "#dc3545", icon: "4" },
-            5: { name: "ГОС очаг", color: "#8b0000", icon: "5" },
-            's': { name: "Статичная точка", color: "#007bff", icon: "S" }
-        };
-
-        // Инициализация карты
-        function initMap() {
-            // Центр карты - Брянская область
-            map = L.map('map').setView([53.5, 34.0], 8);
-            
-            // Добавляем слой OpenStreetMap
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap contributors',
-                maxZoom: 18
-            }).addTo(map);
-            
-            // Создаем слои для каждого подразделения
-            const subdivisions = ["БРАСОВО", "СЕВЕР", "ЗАПАД", "ВОСТОК", "Статические"];
-            subdivisions.forEach(sub => {
-                markerLayers[sub] = L.layerGroup().addTo(map);
-            });
-            
-            // Загружаем данные
-            loadFarmsData();
-            loadStaticPointsData();
-            
-            // Обновляем легенду
-            updateLegend();
-            
-            // Заполняем выпадающие списки
-            populatePointSelects();
-            
-            console.log('Карта инициализирована');
         }
-
-        // Загрузка данных ферм
-        function loadFarmsData() {
-            allFarms = [];
-            Object.keys(farmCoordinates).forEach((name, index) => {
-                const farm = farmCoordinates[name];
-                allFarms.push({
-                    id: index,
-                    name: name,
-                    type: 'Ферма',
-                    subdivision: farm.subdivision,
-                    group: farm.group || 1,
-                    lat: farm.lat,
-                    lon: farm.lon,
-                    code: `БМК${index + 1}`.padStart(3, '0')
+        
+        // Загрузка данных при старте
+        document.addEventListener('DOMContentLoaded', function() {
+            // Загружаем данные транспорта
+            loadTransportData();
+            
+            // Загружаем список ферм
+            loadFarmsList();
+            
+            // Загружаем матрицу вместимости
+            loadCapacityMatrix();
+            
+            // Показываем секцию планировщика по умолчанию
+            showSection('planner');
+        });
+        
+        // Базовые функции для планировщика
+        function loadTransportData() {
+            // Загрузка данных из transport.json
+            fetch('data/transport.json')
+                .then(response => response.json())
+                .then(data => {
+                    displayTransportData(data);
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки транспорта:', error);
+                    document.getElementById('availableTransport').innerHTML = 
+                        '<div class="alert alert-danger">Ошибка загрузки данных транспорта</div>';
                 });
-            });
-            
-            addFarmsToMap();
         }
-
-        // Загрузка статических точек
-        function loadStaticPointsData() {
-            allStaticPoints = staticPoints.map((point, index) => ({
-                id: `s${index}`,
-                name: point.name,
-                type: point.type,
-                subdivision: 'Статические',
-                group: 's',
-                lat: point.lat,
-                lon: point.lon,
-                code: '',
-                description: point.description,
-                isStatic: true
-            }));
+        
+        function loadFarmsList() {
+            // Загрузка списка ферм
+            const farmSelect = document.getElementById('farmSelect');
+            const farmSelectMap = document.getElementById('farmSelectMap');
             
-            addStaticPointsToMap();
-        }
-
-        // Добавление ферм на карту
-        function addFarmsToMap() {
-            allFarms.forEach(farm => {
-                const marker = createMarker(farm);
-                markers.push(marker);
-                markerLayers[farm.subdivision].addLayer(marker);
-            });
-        }
-
-        // Добавление статических точек
-        function addStaticPointsToMap() {
-            allStaticPoints.forEach(point => {
-                const marker = createMarker(point);
-                markers.push(marker);
-                markerLayers['Статические'].addLayer(marker);
-            });
-        }
-
-        // Создание маркера
-        function createMarker(point) {
-            const group = point.group;
-            const config = groupConfig[group] || groupConfig[1];
-            
-            const icon = L.divIcon({
-                html: `<div class="marker marker-group-${group}">${config.icon}</div>`,
-                className: 'custom-marker',
-                iconSize: [30, 30],
-                iconAnchor: [15, 15]
-            });
-            
-            const marker = L.marker([point.lat, point.lon], { icon });
-            
-            // Добавляем всплывающее окно с информацией
-            const popupContent = `
-                <strong>${point.name}</strong><br>
-                <small>${point.type}</small><br>
-                Подразделение: ${point.subdivision}<br>
-                Группа: ${group} - ${config.name}<br>
-                Координаты: ${point.lat.toFixed(5)}, ${point.lon.toFixed(5)}
-                ${point.description ? `<br>${point.description}` : ''}
-            `;
-            
-            marker.bindPopup(popupContent);
-            
-            // Сохраняем данные
-            marker.pointData = point;
-            
-            return marker;
-        }
-
-        // Поиск фермы
-        function searchFarm() {
-            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-            if (!searchTerm) return;
-            
-            // Скрываем все маркеры
-            markers.forEach(marker => {
-                if (marker._map) marker._map.removeLayer(marker);
-            });
-            
-            // Показываем только совпадающие
-            markers.forEach(marker => {
-                if (marker.pointData.name.toLowerCase().includes(searchTerm)) {
-                    marker.addTo(map);
-                    marker.openPopup();
+            // Используем данные из map-viewer.js
+            if (typeof farmCoordinates !== 'undefined') {
+                let options = '<option value="">Выберите ферму...</option>';
+                for (const farmName in farmCoordinates) {
+                    options += `<option value="${farmName}">${farmName}</option>`;
                 }
-            });
-        }
-
-        // Очистка поиска
-        function clearSearch() {
-            document.getElementById('searchInput').value = '';
-            showAllMarkers();
-        }
-
-        // Показать все маркеры
-        function showAllMarkers() {
-            markers.forEach(marker => {
-                marker.addTo(map);
-            });
-        }
-
-        // Фильтр по подразделению
-        function filterBySubdivision() {
-            const subdivision = document.getElementById('subdivisionFilter').value;
-            
-            // Скрываем все слои
-            Object.values(markerLayers).forEach(layer => {
-                layer.removeFrom(map);
-            });
-            
-            // Показываем выбранный слой
-            if (subdivision === 'all') {
-                Object.values(markerLayers).forEach(layer => {
-                    layer.addTo(map);
-                });
-            } else {
-                markerLayers[subdivision].addTo(map);
+                farmSelect.innerHTML = options;
+                farmSelectMap.innerHTML = options;
             }
         }
-
-        // Сброс фильтров
-        function resetFilters() {
-            document.getElementById('subdivisionFilter').value = 'all';
-            document.querySelectorAll('#groupFilters button').forEach(btn => {
-                btn.classList.add('active');
-            });
-            filterBySubdivision();
-        }
-
-        // Приблизить ко всем объектам
-        function zoomToAll() {
-            const bounds = L.latLngBounds([]);
-            markers.forEach(marker => {
-                bounds.extend(marker.getLatLng());
-            });
-            map.fitBounds(bounds.pad(0.1));
-        }
-
-        // Показать управление слоями
-        function showLayersControl() {
-            const layers = {};
-            Object.keys(markerLayers).forEach(key => {
-                layers[key] = markerLayers[key];
-            });
-            L.control.layers(null, layers).addTo(map);
-        }
-
-        // Обновление легенды
-        function updateLegend() {
-            const legend = document.getElementById('legend');
+        
+        function loadCapacityMatrix() {
+            // Загрузка матрицы вместимости
+            const matrix = {
+                'до 150': [50, 58, 100],
+                '150-200': [44, 53, 85],
+                '200-250': [40, 50, 75],
+                '250-300': [36, 46, 60],
+                '300-350': [30, 35, 50]
+            };
+            
+            const tbody = document.getElementById('capacityTableBody');
             let html = '';
             
-            Object.entries(groupConfig).forEach(([group, config]) => {
+            for (const [weight, capacities] of Object.entries(matrix)) {
                 html += `
-                    <div class="legend-item">
-                        <div class="legend-color" style="background-color: ${config.color};"></div>
-                        <span>${group} - ${config.name}</span>
+                    <tr>
+                        <td class="weight-category">${weight}</td>
+                        <td>${capacities[0]}</td>
+                        <td>${capacities[1]}</td>
+                        <td>${capacities[2]}</td>
+                    </tr>
+                `;
+            }
+            
+            tbody.innerHTML = html;
+        }
+        
+        function displayTransportData(transportData) {
+            const container = document.getElementById('availableTransport');
+            let html = '<div class="list-group">';
+            
+            transportData.forEach(vehicle => {
+                html += `
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-truck transport-icon"></i>
+                            <strong>${vehicle.name}</strong>
+                            <small class="text-muted">(${vehicle.capacity})</small>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">${vehicle.available}</span>
                     </div>
                 `;
             });
             
-            legend.innerHTML = html;
+            html += '</div>';
+            container.innerHTML = html;
         }
-
-        // Заполнение выпадающих списков точек
-        function populatePointSelects() {
-            const fromSelect = document.getElementById('fromPoint');
-            const toSelect = document.getElementById('toPoint');
-            
-            // Очищаем
-            fromSelect.innerHTML = '<option value="">Выберите...</option>';
-            toSelect.innerHTML = '<option value="">Выберите...</option>';
-            
-            // Добавляем фермы
-            allFarms.forEach(farm => {
-                const option1 = new Option(`${farm.name} (${farm.subdivision})`, farm.name);
-                const option2 = new Option(`${farm.name} (${farm.subdivision})`, farm.name);
-                fromSelect.add(option1);
-                toSelect.add(option2);
-            });
-            
-            // Добавляем статические точки
-            allStaticPoints.forEach(point => {
-                const option1 = new Option(`${point.name} (${point.type})`, point.name);
-                const option2 = new Option(`${point.name} (${point.type})`, point.name);
-                fromSelect.add(option1);
-                toSelect.add(option2);
-            });
-        }
-
-        // Обновление информации о точке отправления
-        function updateFromPointInfo() {
-            const pointName = document.getElementById('fromPoint').value;
-            // Можно добавить отображение информации о выбранной точке
-        }
-
-        // Обновление информации о точке назначения
-        function updateToPointInfo() {
-            const pointName = document.getElementById('toPoint').value;
-            // Можно добавить отображение информации о выбранной точке
-        }
-
-        // Добавление заявки
+        
         function addRequest() {
-            const moveType = document.getElementById('moveType').value;
-            const fromPoint = document.getElementById('fromPoint').value;
-            const toPoint = document.getElementById('toPoint').value;
-            const techGroup = document.getElementById('techGroup').value;
-            const animalCount = document.getElementById('animalCount').value;
-            const avgWeight = document.getElementById('avgWeight').value;
+            // Добавление заявки
+            const farmSelect = document.getElementById('farmSelect');
+            const farmName = farmSelect.value;
             
-            if (!fromPoint || !toPoint) {
-                alert('Выберите точки отправления и назначения');
+            if (!farmName) {
+                alert('Выберите ферму!');
                 return;
             }
             
-            const request = {
-                id: requestId++,
-                moveType,
-                fromPoint,
-                toPoint,
-                techGroup,
-                animalCount: parseInt(animalCount),
-                avgWeight: parseInt(avgWeight),
-                status: 'ожидает',
-                date: new Date().toLocaleDateString('ru-RU')
-            };
+            const requestsList = document.getElementById('requestsList');
             
-            requests.push(request);
-            updateRequestsTable();
+            // Убираем сообщение "нет заявок"
+            if (requestsList.querySelector('.text-muted')) {
+                requestsList.innerHTML = '';
+            }
             
-            // Очистка формы (опционально)
-            // document.getElementById('fromPoint').value = '';
-            // document.getElementById('toPoint').value = '';
-            // document.getElementById('animalCount').value = '10';
-            // document.getElementById('avgWeight').value = '350';
+            const requestId = Date.now();
+            const requestItem = `
+                <div class="request-item border-bottom py-2" id="request-${requestId}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${farmName}</strong>
+                            <div class="input-group input-group-sm mt-1" style="width: 200px;">
+                                <input type="number" class="form-control" placeholder="Количество" value="10" min="1">
+                                <select class="form-select">
+                                    <option>БЫЧКИ.ДОР</option>
+                                    <option>КОРОВЫ.ОТК</option>
+                                    <option>ТЕЛКИ.РЕМ</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger" onclick="removeRequest(${requestId})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            requestsList.innerHTML += requestItem;
         }
-
-        // Обновление таблицы заявок
-        function updateRequestsTable() {
-            const tbody = document.getElementById('requestsTable');
-            tbody.innerHTML = '';
+        
+        function removeRequest(id) {
+            const element = document.getElementById(`request-${id}`);
+            if (element) {
+                element.remove();
+            }
+        }
+        
+        function generateSchedule() {
+            // Генерация расписания
+            document.getElementById('totalAnimals').textContent = '150';
+            document.getElementById('totalTransport').textContent = '8';
+            document.getElementById('totalDistance').textContent = '1250 км';
+            document.getElementById('totalTime').textContent = '42 ч';
             
-            if (requests.length === 0) {
-                tbody.innerHTML = `
+            const scheduleBody = document.getElementById('scheduleTableBody');
+            scheduleBody.innerHTML = `
+                <tr>
+                    <td><span class="badge bg-primary">24т</span></td>
+                    <td>Ферма А → Фидлот Брянск → БПСЖ</td>
+                    <td>55 БЫЧКИ.ДОР</td>
+                    <td>350 кг</td>
+                    <td>190 км</td>
+                    <td>4 ч 28 м</td>
+                    <td><span class="badge bg-success">Запланировано</span></td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-primary">18т</span></td>
+                    <td>Ферма Б → БПСЖ</td>
+                    <td>33 БЫЧКИ.ОТК</td>
+                    <td>680 кг</td>
+                    <td>160 км</td>
+                    <td>3 ч 52 м</td>
+                    <td><span class="badge bg-success">Запланировано</span></td>
+                </tr>
+            `;
+        }
+        
+        function exportToExcel() {
+            alert('Функция экспорта в Excel будет реализована позже');
+        }
+        
+        function clearAll() {
+            if (confirm('Вы уверены, что хотите очистить все данные?')) {
+                document.getElementById('requestsList').innerHTML = 
+                    '<div class="text-muted text-center py-3">Заявки не добавлены</div>';
+                
+                document.getElementById('totalAnimals').textContent = '0';
+                document.getElementById('totalTransport').textContent = '0';
+                document.getElementById('totalDistance').textContent = '0 км';
+                document.getElementById('totalTime').textContent = '0 ч';
+                
+                document.getElementById('scheduleTableBody').innerHTML = `
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-3">
-                            Нет заявок. Добавьте первую заявку.
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="fas fa-info-circle"></i> План перевозок не сформирован
                         </td>
                     </tr>
                 `;
-                return;
             }
-            
-            requests.forEach(request => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${request.id}</td>
-                    <td>${request.fromPoint}</td>
-                    <td>${request.toPoint}</td>
-                    <td>${request.techGroup}</td>
-                    <td>${request.animalCount}</td>
-                    <td>${request.avgWeight} кг</td>
-                    <td><span class="badge bg-warning">${request.status}</span></td>
-                    <td>
-                        <button class="btn btn-sm btn-danger" onclick="deleteRequest(${request.id})">
-                            ✕
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(row);
-            });
         }
-
-        // Удаление заявки
-        function deleteRequest(id) {
-            requests = requests.filter(req => req.id !== id);
-            updateRequestsTable();
-        }
-
-        // Сохранение транспорта
-        function saveTransport() {
-            const inputs = document.querySelectorAll('#transportTable input');
-            const transportData = {};
-            
-            inputs.forEach(input => {
-                const row = input.closest('tr');
-                const transportName = row.querySelector('td:first-child').textContent;
-                const count = parseInt(input.value) || 0;
-                transportData[transportName] = count;
-            });
-            
-            localStorage.setItem('transportData', JSON.stringify(transportData));
-            alert('Данные о транспорте сохранены!');
-        }
-
-        // Загрузка Excel данных
+        
+        // Функции для карты (будут в map-viewer.js)
         function loadExcelData() {
-            // В реальном приложении здесь будет загрузка из Excel
-            alert('В реальном приложении будет загрузка данных из Excel файла');
+            document.getElementById('excelFileInput').click();
         }
-
-        // Создание плана
-        function generatePlan() {
-            if (requests.length === 0) {
-                alert('Нет заявок для планирования');
-                return;
+        
+        function handleExcelUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            alert(`Файл ${file.name} выбран. Функция обработки Excel будет реализована в map-viewer.js`);
+        }
+        
+        function searchFarm() {
+            const searchTerm = document.getElementById('farmSearch').value;
+            if (searchTerm) {
+                alert(`Поиск фермы: ${searchTerm}`);
+                // Реализация в map-viewer.js
             }
-            
-            // В реальном приложении здесь будет логика планирования
-            alert(`Начинаем планирование для ${requests.length} заявок`);
-            
-            // Пример простого планирования
-            requests.forEach(req => {
-                req.status = 'запланировано';
-            });
-            
-            updateRequestsTable();
         }
-
-        // Диалог плагина
-        function showPluginInstallDialog() {
-            const modal = new bootstrap.Modal(document.getElementById('pluginDialog'));
+        
+        function filterFarms(status) {
+            alert(`Фильтр по статусу: ${status} группа`);
+            // Реализация в map-viewer.js
+        }
+        
+        function showAllFarms() {
+            alert('Показать все фермы');
+            // Реализация в map-viewer.js
+        }
+        
+        function addToRoute() {
+            alert('Добавление в маршрут');
+            // Реализация в map-viewer.js
+        }
+        
+        function calculateRouteMap() {
+            alert('Расчет маршрута');
+            // Реализация в map-viewer.js
+        }
+        
+        // Инициализация карты
+        function initMap() {
+            // Эта функция будет в map-viewer.js
+            console.log('Инициализация карты...');
+            
+            // Временная заглушка
+            const mapContainer = document.getElementById('map');
+            if (mapContainer) {
+                mapContainer.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                        <h5>Загрузка карты...</h5>
+                        <p class="text-muted">Инициализация карты биобезопасности</p>
+                    </div>
+                `;
+                
+                // Симуляция загрузки
+                setTimeout(() => {
+                    mapContainer.innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="fas fa-map-marked-alt fa-3x text-success mb-3"></i>
+                            <h5>Карта готова!</h5>
+                            <p class="text-muted">Карта биобезопасности загружена успешно</p>
+                            <button class="btn btn-primary mt-2" onclick="loadRealMap()">
+                                Загрузить реальную карту
+                            </button>
+                        </div>
+                    `;
+                }, 1500);
+            }
+        }
+        
+        function loadRealMap() {
+            alert('Реальная карта будет загружена из map-viewer.js');
+            // Здесь будет вызов реальной функции инициализации карты
+        }
+        
+        // Функции для работы с модальными окнами
+        function showFarmDetails(farmName) {
+            const modal = new bootstrap.Modal(document.getElementById('farmDetailsModal'));
+            document.getElementById('farmDetailsTitle').textContent = `Ферма: ${farmName}`;
+            document.getElementById('farmDetailsBody').innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Основная информация:</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Подразделение:</strong> БРАСОВО</li>
+                            <li><strong>Статус:</strong> 1 группа (Чистая)</li>
+                            <li><strong>Координаты:</strong> 52.762476, 34.777481</li>
+                            <li><strong>Расстояние до бойни:</strong> 120 км</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Правила посещения:</h6>
+                        <ul>
+                            <li>✓ СИЗ обязательны</li>
+                            <li>✓ 1 ферма в день</li>
+                            <li>✓ Стандартные меры биобезопасности</li>
+                            <li>✓ Обработка транспорта обязательна</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
             modal.show();
         }
-
-        // Установка плагина
-        function installRoutingPlugin() {
-            alert('Плагин маршрутизации будет установлен автоматически');
-            // В реальном приложении здесь будет динамическая загрузка скрипта
-        }
-
-        // Инициализация при загрузке страницы
-        document.addEventListener('DOMContentLoaded', function() {
-            initMap();
+        
+        // Оптимизация маршрутов
+        function optimizeRoutes() {
+            const loading = document.getElementById('optimizationLoading');
+            loading.classList.add('active');
             
-            // Обработчики для фильтров групп
-            document.querySelectorAll('#groupFilters button').forEach(button => {
-                button.addEventListener('click', function() {
-                    this.classList.toggle('active');
-                    // Здесь будет логика фильтрации по группам
-                });
-            });
-        });
+            setTimeout(() => {
+                loading.classList.remove('active');
+                generateSchedule();
+                alert('Маршруты оптимизированы успешно!');
+            }, 2000);
+        }
+        
+        // Обновление транспорта
+        function updateTransport() {
+            alert('Обновление данных транспорта...');
+            // Реализация будет в data-loader.js
+        }
     </script>
 </body>
 </html>

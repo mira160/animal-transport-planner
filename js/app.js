@@ -4,7 +4,9 @@ document.addEventListener('DOMContentLoaded', function() {
     checkXLSXLibrary();
     
     // Инициализация
-    initMap();
+    if (window.mapManager) {
+    window.mapManager.addObjectsToMap(farms, staticPoints);
+}
     
     // Загрузка данных
     const farms = loadFarmsData();
